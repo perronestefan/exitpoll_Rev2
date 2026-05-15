@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Real Time — Guida Supervisore</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;700&display=swap');
+:root{--dark:#0d1b14;--green:#1a472a;--gm:#2d6a4f;--gl:#52b788;--gold:#c9a84c;--gdl:#e9c46a;--cream:#faf8f2;--gray:#6b7c6e;--red:#e63946;--brd:rgba(201,168,76,0.3);}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--dark);color:var(--cream);height:100vh;overflow:hidden;display:flex;flex-direction:column;}
+.progress-bar{height:4px;background:rgba(255,255,255,0.08);flex-shrink:0;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gdl));transition:width 0.5s ease;}
+.slides{flex:1;position:relative;overflow:hidden;}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem;opacity:0;transform:translateX(60px);transition:all 0.5s cubic-bezier(.22,1,.36,1);pointer-events:none;}
+.slide.active{opacity:1;transform:translateX(0);pointer-events:all;}
+.slide.exit{opacity:0;transform:translateX(-60px);}
+.slide-num{font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--gold);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:0.8rem;}
+.slide-icon{font-size:3rem;margin-bottom:0.8rem;}
+.slide-title{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:900;color:var(--cream);text-align:center;line-height:1.2;margin-bottom:0.7rem;}
+.slide-title .hl{color:var(--gold);}
+.slide-sub{font-size:1rem;color:var(--gray);text-align:center;max-width:580px;line-height:1.6;margin-bottom:1.2rem;}
+.role-tag{display:inline-flex;align-items:center;gap:0.4rem;background:rgba(201,168,76,0.15);border:1px solid var(--gold);border-radius:100px;padding:0.3rem 0.8rem;font-size:0.72rem;font-family:'DM Mono',monospace;color:var(--gold);margin-bottom:1rem;}
+/* MOCKUP */
+.mockup{background:rgba(255,255,255,0.04);border:1px solid var(--brd);border-radius:14px;padding:1.3rem;max-width:580px;width:100%;}
+.setup-card{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:1rem;margin-bottom:0.7rem;}
+.setup-card-title{font-size:0.85rem;font-weight:700;color:var(--gold);margin-bottom:0.7rem;}
+.f-label{font-size:0.64rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--gray);margin-bottom:0.25rem;font-family:'DM Mono',monospace;}
+.f-input{width:100%;background:rgba(255,255,255,0.06);border:1px solid var(--brd);border-radius:6px;color:var(--cream);padding:0.5rem 0.7rem;font-size:0.85rem;margin-bottom:0.5rem;}
+.f-input.filled{border-color:var(--gold);background:rgba(201,168,76,0.06);}
+.tag-row{display:flex;flex-wrap:wrap;gap:0.35rem;margin-bottom:0.5rem;}
+.tag{display:flex;align-items:center;gap:0.25rem;background:rgba(255,255,255,0.07);border:1px solid var(--brd);border-radius:100px;padding:0.2rem 0.5rem 0.2rem 0.65rem;font-size:0.74rem;}
+.tag-x{background:none;border:none;color:var(--gray);font-size:0.8rem;cursor:pointer;}
+.btn-add{background:linear-gradient(135deg,var(--gm),var(--gl));color:#fff;border:none;border-radius:6px;padding:0.45rem 0.9rem;font-size:0.75rem;font-weight:700;cursor:pointer;}
+.btn-save{background:linear-gradient(135deg,var(--gold),var(--gdl));color:#0d1b14;border:none;border-radius:7px;padding:0.6rem 1.3rem;font-size:0.82rem;font-weight:700;cursor:pointer;margin-top:0.3rem;}
+.btn-red{background:linear-gradient(135deg,#9b2335,var(--red));color:#fff;border:none;border-radius:7px;padding:0.6rem 1rem;font-size:0.75rem;font-weight:700;cursor:pointer;margin-top:0.3rem;}
+/* STEPS */
+.steps{display:flex;flex-direction:column;gap:0.7rem;max-width:520px;width:100%;}
+.step{display:flex;gap:0.8rem;align-items:flex-start;background:rgba(255,255,255,0.03);border:1px solid var(--brd);border-radius:10px;padding:0.8rem 0.9rem;}
+.step-num{width:26px;height:26px;border-radius:50%;background:var(--gold);color:var(--dark);font-weight:700;font-size:0.82rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.step-text strong{display:block;font-size:0.86rem;margin-bottom:0.15rem;color:var(--cream);}
+.step-text span{font-size:0.76rem;color:var(--gray);}
+.warn{background:rgba(201,168,76,0.08);border:1px solid var(--gold);border-radius:8px;padding:0.7rem 0.9rem;max-width:520px;width:100%;margin-top:0.8rem;}
+.warn-title{font-size:0.73rem;font-weight:700;color:var(--gold);margin-bottom:0.25rem;}
+.warn-text{font-size:0.76rem;color:var(--gray);line-height:1.5;}
+/* CONTROLS */
+.controls{display:flex;align-items:center;justify-content:space-between;padding:0.9rem 2rem;border-top:1px solid var(--brd);background:rgba(0,0,0,0.2);flex-shrink:0;}
+.ctrl-btn{background:rgba(255,255,255,0.06);border:1px solid var(--brd);color:var(--cream);border-radius:8px;padding:0.5rem 1.2rem;font-family:'DM Sans',sans-serif;font-size:0.82rem;cursor:pointer;transition:all 0.15s;}
+.ctrl-btn:hover{border-color:var(--gold);color:var(--gold);}
+.ctrl-btn:disabled{opacity:0.3;cursor:default;}
+.ctrl-next{background:linear-gradient(135deg,var(--gold),var(--gdl));color:var(--dark);border:none;font-weight:700;}
+.ctrl-next:hover{transform:translateY(-1px);}
+.dots{display:flex;gap:0.4rem;}
+.dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,0.15);transition:all 0.2s;}
+.dot.on{background:var(--gold);transform:scale(1.3);}
+</style>
+</head>
+<body>
+<div class="progress-bar"><div class="progress-fill" id="prog"></div></div>
+<div class="slides">
+
+<!-- S1 Intro -->
+<div class="slide active" id="s0">
+  <div class="slide-num">Guida Supervisore · Real Time</div>
+  <div class="slide-icon">⚙️</div>
+  <h1 class="slide-title">Benvenuto come<br><span class="hl">Supervisore</span></h1>
+  <p class="slide-sub">In questa guida imparerai come accedere, configurare l'elezione — comune, seggi, liste e candidati — e gestire i dati durante lo scrutinio.</p>
+  <div class="role-tag">⚙ Amministratore della piattaforma</div>
+</div>
+
+<!-- S2 Accesso -->
+<div class="slide" id="s1">
+  <div class="slide-num">Passo 1 di 6</div>
+  <div class="slide-icon">🔐</div>
+  <h1 class="slide-title">Come <span class="hl">accedere</span></h1>
+  <div class="steps">
+    <div class="step"><div class="step-num">1</div><div class="step-text"><strong>Apri Real Time nel browser</strong><span>Usa l'indirizzo web dell'applicazione</span></div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-text"><strong>Clicca sulla card "Supervisore"</strong><span>Appare subito il campo password</span></div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-text"><strong>Inserisci la password di amministratore</strong><span>La password ti è stata fornita da chi ha installato il sistema</span></div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-text"><strong>Accedi — si apre direttamente il pannello di configurazione</strong><span>Da qui gestisci tutta l'elezione</span></div></div>
+  </div>
+</div>
+
+<!-- S3 Comune -->
+<div class="slide" id="s2">
+  <div class="slide-num">Passo 2 di 6</div>
+  <h1 class="slide-title">Configura il <span class="hl">Comune</span></h1>
+  <p class="slide-sub">La prima sezione del pannello ti chiede il nome del comune. Apparirà in tutte le schermate dell'app.</p>
+  <div class="mockup">
+    <div class="setup-card">
+      <div class="setup-card-title">⚙️ Configurazione Elezione</div>
+      <div class="f-label">Nome del Comune</div>
+      <input class="f-input filled" value="San Pietro in Lama" readonly>
+    </div>
+  </div>
+  <div class="warn"><div class="warn-title">⚠ Attenzione</div><div class="warn-text">Salvare la configurazione azzera tutti i voti già inseriti. Configura prima di iniziare lo scrutinio.</div></div>
+</div>
+
+<!-- S4 Seggi -->
+<div class="slide" id="s3">
+  <div class="slide-num">Passo 3 di 6</div>
+  <h1 class="slide-title">Aggiungi i <span class="hl">Seggi</span></h1>
+  <p class="slide-sub">Inserisci il nome di ogni seggio e premi Aggiungi (o Invio). Puoi aggiungere quanti seggi vuoi, uno per edificio o sezione.</p>
+  <div class="mockup">
+    <div class="setup-card">
+      <div class="setup-card-title">🏛 Sezioni / Seggi</div>
+      <div class="tag-row">
+        <span class="tag">Seggio 1 — Scuola Elementare <button class="tag-x">✕</button></span>
+        <span class="tag">Seggio 2 — Polo Didattico <button class="tag-x">✕</button></span>
+        <span class="tag">Seggio 3 — Scuola Media <button class="tag-x">✕</button></span>
+      </div>
+      <div style="display:flex;gap:0.5rem">
+        <input class="f-input" style="margin:0;flex:1" placeholder="Es. Seggio 4 — Suola Materna">
+        <button class="btn-add">+ Aggiungi</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S5 Liste e candidati -->
+<div class="slide" id="s4">
+  <div class="slide-num">Passo 4 di 6</div>
+  <h1 class="slide-title">Liste e <span class="hl">Candidati</span></h1>
+  <p class="slide-sub">Prima aggiungi le liste, poi per ciascuna lista aggiungi i candidati uno per uno. Puoi avere quante liste e candidati vuoi.</p>
+  <div class="mockup" style="max-height:300px;overflow-y:auto">
+    <div class="setup-card">
+      <div class="setup-card-title" style="color:#52b788">Con Voi per San Pietro</div>
+      <div class="tag-row">
+        <span class="tag">Perrone Stefano <button class="tag-x">✕</button></span>
+        <span class="tag">Rizzo Federica <button class="tag-x">✕</button></span>
+        <span class="tag">De Carlo Graziana <button class="tag-x">✕</button></span>
+      </div>
+      <div style="display:flex;gap:0.5rem">
+        <input class="f-input" style="margin:0;flex:1" placeholder="Nome candidato...">
+        <button class="btn-add">+ Candidato</button>
+      </div>
+    </div>
+    <div class="setup-card">
+      <div class="setup-card-title" style="color:#f4a0aa">Alternativa c'è</div>
+      <div class="tag-row">
+        <span class="tag">Mario Rossi <button class="tag-x">✕</button></span>
+        <span class="tag">Anna Bianchi <button class="tag-x">✕</button></span>
+      </div>
+      <div style="display:flex;gap:0.5rem">
+        <input class="f-input" style="margin:0;flex:1" placeholder="Nome candidato...">
+        <button class="btn-add">+ Candidato</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:0.5rem;margin-top:0.3rem">
+      <input class="f-input" style="margin:0;flex:1" placeholder="Nome nuova lista...">
+      <button class="btn-add">+ Lista</button>
+    </div>
+  </div>
+</div>
+
+<!-- S6 Salva -->
+<div class="slide" id="s5">
+  <div class="slide-num">Passo 5 di 6</div>
+  <div class="slide-icon">💾</div>
+  <h1 class="slide-title">Salva la <span class="hl">Configurazione</span></h1>
+  <p class="slide-sub">Quando hai inserito comune, seggi, liste e candidati, premi "Salva Configurazione". L'app è pronta per i Rappresentanti.</p>
+  <div class="mockup" style="max-width:400px">
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap">
+      <button class="btn-save">💾 Salva Configurazione</button>
+      <button class="btn-red">🗑 Azzera Voti</button>
+    </div>
+    <div style="margin-top:1rem;font-size:0.75rem;color:var(--gray);line-height:1.5">
+      <strong style="color:var(--cream)">Salva Configurazione</strong> — salva tutto e avvisa tutti i dispositivi connessi.<br>
+      <strong style="color:var(--cream)">Azzera Voti</strong> — cancella solo i voti inseriti, lascia la configurazione intatta. Utile per le prove.
+    </div>
+  </div>
+  <div class="warn"><div class="warn-title">💡 Consiglio</div><div class="warn-text">Prima del giorno delle elezioni: configura tutto, fai delle prove con i Rappresentanti, poi usa "Azzera Voti" per ripartire da zero.</div></div>
+</div>
+
+<!-- S7 Fine -->
+<div class="slide" id="s6">
+  <div class="slide-icon">✅</div>
+  <h1 class="slide-title">Sei <span class="hl">pronto!</span></h1>
+  <p class="slide-sub">Come Supervisore hai il controllo completo della piattaforma.</p>
+  <div class="steps" style="max-width:440px">
+    <div class="step"><div class="step-num">1</div><div class="step-text"><strong>Accedi con la password Supervisore</strong><span>Si apre direttamente il pannello di configurazione</span></div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-text"><strong>Inserisci comune, seggi, liste e candidati</strong><span>Poi premi Salva Configurazione</span></div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-num" style="width:auto;height:auto;background:none;border-radius:0;font-size:0.76rem;color:var(--gray);padding:0">Condividi il link dell'app con Rappresentanti e Osservatori</div></div>
+    <div class="step"><div class="step-num">4</div><div class="step-text"><strong>Usa "Azzera Voti" dopo le prove</strong><span>Poi il giorno delle elezioni si parte puliti</span></div></div>
+  </div>
+</div>
+
+</div>
+
+<div class="controls">
+  <button class="ctrl-btn" id="prev" onclick="go(-1)" disabled>← Indietro</button>
+  <div class="dots" id="dots"></div>
+  <button class="ctrl-btn ctrl-next" id="next" onclick="go(1)">Avanti →</button>
+</div>
+
+<script>
+const TOTAL=7; let cur=0;
+function render(){
+  document.querySelectorAll('.slide').forEach((s,i)=>{
+    s.classList.remove('active','exit');
+    if(i===cur)s.classList.add('active');
+    else if(i<cur)s.classList.add('exit');
+  });
+  document.getElementById('prog').style.width=((cur+1)/TOTAL*100)+'%';
+  document.getElementById('prev').disabled=cur===0;
+  document.getElementById('next').textContent=cur===TOTAL-1?'↺ Ricomincia':'Avanti →';
+  document.getElementById('dots').innerHTML=Array.from({length:TOTAL},(_,i)=>`<div class="dot ${i===cur?'on':''}"></div>`).join('');
+}
+function go(dir){if(dir===1&&cur===TOTAL-1)cur=0;else cur=Math.max(0,Math.min(TOTAL-1,cur+dir));render();}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowDown')go(1);if(e.key==='ArrowLeft'||e.key==='ArrowUp')go(-1);});
+render();
+</script>
+</body>
+</html>

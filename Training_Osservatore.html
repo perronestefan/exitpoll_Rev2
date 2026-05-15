@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Real Time — Guida Osservatore</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;700&display=swap');
+
+:root {
+  --dark: #0d1b14; --green: #1a472a; --gm: #2d6a4f; --gl: #52b788;
+  --gold: #c9a84c; --gdl: #e9c46a; --cream: #faf8f2; --gray: #6b7c6e;
+  --red: #e63946; --brd: rgba(201,168,76,0.3);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--dark); color: var(--cream);
+  height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+
+/* PROGRESS BAR */
+.progress-bar { height: 4px; background: rgba(255,255,255,0.08); flex-shrink: 0; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gdl));
+  transition: width 0.5s ease; }
+
+/* SLIDE AREA */
+.slides { flex: 1; position: relative; overflow: hidden; }
+.slide { position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; padding: 2.5rem;
+  opacity: 0; transform: translateX(60px); transition: all 0.5s cubic-bezier(.22,1,.36,1); pointer-events: none; }
+.slide.active { opacity: 1; transform: translateX(0); pointer-events: all; }
+.slide.exit { opacity: 0; transform: translateX(-60px); }
+
+.slide-num { font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--gold);
+  letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 1rem; }
+.slide-icon { font-size: 3.5rem; margin-bottom: 1rem; }
+.slide-title { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 900;
+  color: var(--cream); text-align: center; line-height: 1.2; margin-bottom: 0.8rem; }
+.slide-title .hl { color: var(--gold); }
+.slide-sub { font-size: 1.05rem; color: var(--gray); text-align: center; max-width: 600px;
+  line-height: 1.6; margin-bottom: 1.5rem; }
+
+/* MOCKUP components */
+.mockup { background: rgba(255,255,255,0.04); border: 1px solid var(--brd);
+  border-radius: 16px; padding: 1.5rem; max-width: 580px; width: 100%; }
+.mock-header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;
+  padding-bottom: 0.8rem; border-bottom: 1px solid var(--brd); }
+.mock-logo { font-size: 1rem; font-weight: 700; color: var(--gold); }
+.mock-badge { font-size: 0.6rem; background: rgba(82,183,136,0.2); color: var(--gl);
+  border: 1px solid var(--gl); border-radius: 100px; padding: 0.15rem 0.5rem; font-family: 'DM Mono', monospace; }
+
+.stat-row { display: flex; gap: 0.6rem; margin-bottom: 1rem; }
+.stat-box { flex: 1; background: rgba(255,255,255,0.04); border: 1px solid var(--brd);
+  border-radius: 8px; padding: 0.6rem; text-align: center; }
+.stat-val { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--gold); }
+.stat-lbl { font-size: 0.58rem; color: var(--gray); text-transform: uppercase; font-family: 'DM Mono', monospace; }
+
+.bar-row { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; }
+.bar-lbl { font-size: 0.72rem; width: 5rem; color: var(--cream); }
+.bar-wrap { flex: 1; height: 12px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 3px; transition: width 1s ease; }
+.bar-val { font-family: 'DM Mono', monospace; font-size: 0.78rem; min-width: 1.5rem; text-align: right; }
+
+.cand-mini { display: flex; align-items: center; gap: 0.4rem; padding: 0.15rem 0 0.15rem 0.8rem; }
+.cand-mini-name { font-size: 0.62rem; color: var(--gray); width: 5rem; }
+.cand-mini-bar { flex: 1; height: 7px; background: rgba(255,255,255,0.04); border-radius:2px; overflow:hidden; }
+.cand-mini-fill { height: 100%; border-radius: 2px; }
+.cand-mini-val { font-size: 0.62rem; min-width: 1rem; text-align: right; }
+
+.seggio-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.seggio-card { background: rgba(255,255,255,0.03); border: 1px solid var(--brd);
+  border-radius: 8px; padding: 0.7rem; }
+.seggio-name { font-size: 0.72rem; font-weight: 700; margin-bottom: 0.4rem; color: var(--cream); }
+
+/* STEPS */
+.steps { display: flex; flex-direction: column; gap: 0.8rem; max-width: 520px; width: 100%; }
+.step { display: flex; gap: 0.9rem; align-items: flex-start; background: rgba(255,255,255,0.03);
+  border: 1px solid var(--brd); border-radius: 10px; padding: 0.9rem 1rem; }
+.step-num { width: 28px; height: 28px; border-radius: 50%; background: var(--gold); color: var(--dark);
+  font-weight: 700; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.step-text strong { display: block; font-size: 0.88rem; margin-bottom: 0.2rem; color: var(--cream); }
+.step-text span { font-size: 0.78rem; color: var(--gray); }
+
+/* CONTROLS */
+.controls { display: flex; align-items: center; justify-content: space-between;
+  padding: 1rem 2rem; border-top: 1px solid var(--brd); background: rgba(0,0,0,0.2); flex-shrink: 0; }
+.ctrl-btn { background: rgba(255,255,255,0.06); border: 1px solid var(--brd); color: var(--cream);
+  border-radius: 8px; padding: 0.5rem 1.2rem; font-family: 'DM Sans', sans-serif; font-size: 0.82rem;
+  cursor: pointer; transition: all 0.15s; }
+.ctrl-btn:hover { border-color: var(--gold); color: var(--gold); }
+.ctrl-btn:disabled { opacity: 0.3; cursor: default; }
+.ctrl-next { background: linear-gradient(135deg, var(--gold), var(--gdl)); color: var(--dark);
+  border: none; font-weight: 700; }
+.ctrl-next:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(201,168,76,0.3); }
+.dots { display: flex; gap: 0.4rem; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.15); transition: all 0.2s; }
+.dot.on { background: var(--gold); transform: scale(1.3); }
+.role-tag { display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(82,183,136,0.15);
+  border: 1px solid var(--gl); border-radius: 100px; padding: 0.3rem 0.8rem;
+  font-size: 0.72rem; font-family: 'DM Mono', monospace; color: var(--gl); margin-bottom: 1rem; }
+</style>
+</head>
+<body>
+
+<div class="progress-bar"><div class="progress-fill" id="prog"></div></div>
+
+<div class="slides" id="slides">
+
+<!-- S1: Intro -->
+<div class="slide active" id="s0">
+  <div class="slide-num">Guida Osservatore · Real Time</div>
+  <div class="slide-icon">👁️</div>
+  <h1 class="slide-title">Benvenuto come<br><span class="hl">Osservatore</span></h1>
+  <p class="slide-sub">In questa breve guida imparerai come accedere a Real Time e leggere i risultati delle elezioni in tempo reale, da qualsiasi dispositivo.</p>
+  <div class="role-tag">👁 Sola lettura — nessun inserimento dati</div>
+</div>
+
+<!-- S2: Login -->
+<div class="slide" id="s1">
+  <div class="slide-num">Passo 1 di 4</div>
+  <div class="slide-icon">🔐</div>
+  <h1 class="slide-title">Come <span class="hl">accedere</span></h1>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-text"><strong>Apri Real Time sul browser</strong><span>Inserisci l'indirizzo web che ti ha fornito il Supervisore</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-text"><strong>Clicca sulla card "Osservatore"</strong><span>Si avanza automaticamente — nessun tasto Continua da premere</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-text"><strong>Inserisci la password (se richiesta)</strong><span>Il Supervisore ti fornirà le credenziali di accesso</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- S3: Dashboard globale -->
+<div class="slide" id="s2">
+  <div class="slide-num">Passo 2 di 4</div>
+  <h1 class="slide-title">I <span class="hl">risultati globali</span></h1>
+  <p class="slide-sub">In cima alla pagina trovi i contatori totali — aggiornati in tempo reale man mano che i rappresentanti inseriscono i dati.</p>
+  <div class="mockup">
+    <div class="mock-header">
+      <span class="mock-logo">📊 Real Time</span>
+      <span style="font-size:0.7rem;color:var(--gray);flex:1">San Pietro in Lama</span>
+      <span class="mock-badge">● In sync</span>
+    </div>
+    <div class="stat-row">
+      <div class="stat-box"><div class="stat-val">47</div><div class="stat-lbl">Totale schede</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:#52b788">28</div><div class="stat-lbl">Lista 1</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:#f4a0aa">17</div><div class="stat-lbl">Lista 2</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:var(--gray)">2</div><div class="stat-lbl">Bianche/Nulle</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- S4: Per sezione -->
+<div class="slide" id="s3">
+  <div class="slide-num">Passo 3 di 4</div>
+  <h1 class="slide-title">Risultati per <span class="hl">sezione</span></h1>
+  <p class="slide-sub">Scorrendo la pagina vedi il dettaglio di ogni seggio: quante schede, come si distribuiscono tra le liste, e i voti per ciascun candidato.</p>
+  <div class="mockup">
+    <div class="seggio-grid">
+      <div class="seggio-card">
+        <div class="seggio-name">Seggio 1 <span style="font-size:0.62rem;color:var(--gray)">(18 schede)</span></div>
+        <div class="bar-row"><span class="bar-lbl" style="color:#52b788">Lista 1</span><div class="bar-wrap"><div class="bar-fill" style="width:72%;background:#52b788"></div></div><span class="bar-val" style="color:#52b788">13</span></div>
+        <div class="cand-mini"><span class="cand-mini-name">Mario Rossi</span><div class="cand-mini-bar"><div class="cand-mini-fill" style="width:60%;background:#52b788;opacity:0.7"></div></div><span class="cand-mini-val" style="color:#52b788">8</span></div>
+        <div class="cand-mini"><span class="cand-mini-name">Anna Bianchi</span><div class="cand-mini-bar"><div class="cand-mini-fill" style="width:38%;background:#52b788;opacity:0.7"></div></div><span class="cand-mini-val" style="color:#52b788">5</span></div>
+        <div class="bar-row" style="margin-top:0.3rem"><span class="bar-lbl" style="color:#f4a0aa">Lista 2</span><div class="bar-wrap"><div class="bar-fill" style="width:27%;background:#f4a0aa"></div></div><span class="bar-val" style="color:#f4a0aa">5</span></div>
+      </div>
+      <div class="seggio-card">
+        <div class="seggio-name">Seggio 2 <span style="font-size:0.62rem;color:var(--gray)">(11 schede)</span></div>
+        <div class="bar-row"><span class="bar-lbl" style="color:#52b788">Lista 1</span><div class="bar-wrap"><div class="bar-fill" style="width:45%;background:#52b788"></div></div><span class="bar-val" style="color:#52b788">5</span></div>
+        <div class="bar-row"><span class="bar-lbl" style="color:#f4a0aa">Lista 2</span><div class="bar-wrap"><div class="bar-fill" style="width:54%;background:#f4a0aa"></div></div><span class="bar-val" style="color:#f4a0aa">6</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S5: Candidati -->
+<div class="slide" id="s4">
+  <div class="slide-num">Passo 4 di 4</div>
+  <h1 class="slide-title">Preferenze per <span class="hl">candidato</span></h1>
+  <p class="slide-sub">In fondo alla pagina trovi la classifica completa dei voti per ogni candidato, per ciascuna lista — con la barra grafica aggiornata in tempo reale.</p>
+  <div class="mockup">
+    <div style="font-size:0.72rem;font-weight:700;color:#52b788;margin-bottom:0.6rem">Lista 1 — 28 voti totali</div>
+    <div class="bar-row"><span class="bar-lbl">Mario Rossi</span><div class="bar-wrap"><div class="bar-fill" style="width:85%;background:#52b788"></div></div><span class="bar-val" style="color:#52b788">12</span></div>
+    <div class="bar-row"><span class="bar-lbl">Anna Bianchi</span><div class="bar-wrap"><div class="bar-fill" style="width:57%;background:#52b788"></div></div><span class="bar-val" style="color:#52b788">8</span></div>
+    <div class="bar-row"><span class="bar-lbl">Luca Ferrari</span><div class="bar-wrap"><div class="bar-fill" style="width:42%;background:#52b788"></div></div><span class="bar-val" style="color:#52b788">6</span></div>
+    <div class="bar-row"><span class="bar-lbl">Sara Greco</span><div class="bar-wrap"><div class="bar-fill" style="width:14%;background:#52b788"></div></div><span class="bar-val" style="color:#52b788">2</span></div>
+    <div style="font-size:0.7rem;color:var(--gray);margin-top:0.5rem">↺ aggiornato in tempo reale</div>
+  </div>
+</div>
+
+<!-- S6: Fine -->
+<div class="slide" id="s5">
+  <div class="slide-icon">✅</div>
+  <h1 class="slide-title">Sei <span class="hl">pronto!</span></h1>
+  <p class="slide-sub">Come Osservatore puoi seguire l'andamento delle elezioni in tempo reale, senza inserire alcun dato. La pagina si aggiorna automaticamente.</p>
+  <div class="steps" style="max-width:420px">
+    <div class="step"><div class="step-num">👁</div><div class="step-text"><strong>Apri Real Time e scegli Osservatore</strong><span>Accedi con la password fornita dal Supervisore</span></div></div>
+    <div class="step"><div class="step-num">📊</div><div class="step-text"><strong>Guarda i risultati in tempo reale</strong><span>Totali globali, per seggio e per candidato</span></div></div>
+    <div class="step"><div class="step-num">🔄</div><div class="step-text"><strong>La pagina si aggiorna da sola</strong><span>Nessun refresh manuale necessario</span></div></div>
+  </div>
+</div>
+
+</div>
+
+<div class="controls">
+  <button class="ctrl-btn" id="prev" onclick="go(-1)" disabled>← Indietro</button>
+  <div class="dots" id="dots"></div>
+  <button class="ctrl-btn ctrl-next" id="next" onclick="go(1)">Avanti →</button>
+</div>
+
+<script>
+const TOTAL = 6;
+let cur = 0;
+
+function render() {
+  document.querySelectorAll('.slide').forEach((s, i) => {
+    s.classList.remove('active', 'exit');
+    if (i === cur) s.classList.add('active');
+    else if (i < cur) s.classList.add('exit');
+  });
+  document.getElementById('prog').style.width = ((cur + 1) / TOTAL * 100) + '%';
+  document.getElementById('prev').disabled = cur === 0;
+  document.getElementById('next').textContent = cur === TOTAL - 1 ? '↺ Ricomincia' : 'Avanti →';
+  const dots = document.getElementById('dots');
+  dots.innerHTML = Array.from({length: TOTAL}, (_, i) =>
+    `<div class="dot ${i === cur ? 'on' : ''}"></div>`).join('');
+}
+
+function go(dir) {
+  if (dir === 1 && cur === TOTAL - 1) { cur = 0; }
+  else cur = Math.max(0, Math.min(TOTAL - 1, cur + dir));
+  render();
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(1);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') go(-1);
+});
+
+render();
+</script>
+</body>
+</html>

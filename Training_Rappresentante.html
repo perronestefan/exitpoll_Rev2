@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Real Time — Guida Rappresentante</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;700&display=swap');
+
+:root {
+  --dark: #0d1b14; --green: #1a472a; --gm: #2d6a4f; --gl: #52b788;
+  --gold: #c9a84c; --gdl: #e9c46a; --cream: #faf8f2; --gray: #6b7c6e;
+  --blue: #74b9ff; --red: #e63946; --brd: rgba(201,168,76,0.3);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--dark); color: var(--cream);
+  height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+
+.progress-bar { height: 4px; background: rgba(255,255,255,0.08); flex-shrink: 0; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--blue), #a29bfe);
+  transition: width 0.5s ease; }
+
+.slides { flex: 1; position: relative; overflow: hidden; }
+.slide { position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; padding: 2.5rem;
+  opacity: 0; transform: translateX(60px); transition: all 0.5s cubic-bezier(.22,1,.36,1); pointer-events: none; }
+.slide.active { opacity: 1; transform: translateX(0); pointer-events: all; }
+.slide.exit { opacity: 0; transform: translateX(-60px); }
+
+.slide-num { font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--blue);
+  letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 1rem; }
+.slide-icon { font-size: 3.5rem; margin-bottom: 1rem; }
+.slide-title { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 900;
+  color: var(--cream); text-align: center; line-height: 1.2; margin-bottom: 0.8rem; }
+.slide-title .hl { color: var(--blue); }
+.slide-sub { font-size: 1.05rem; color: var(--gray); text-align: center; max-width: 600px;
+  line-height: 1.6; margin-bottom: 1.5rem; }
+
+.role-tag { display: inline-flex; align-items: center; gap: 0.4rem;
+  background: rgba(116,185,255,0.15); border: 1px solid var(--blue); border-radius: 100px;
+  padding: 0.3rem 0.8rem; font-size: 0.72rem; font-family: 'DM Mono', monospace; color: var(--blue); margin-bottom: 1rem; }
+
+/* MOCKUP */
+.mockup { background: rgba(255,255,255,0.04); border: 1px solid var(--brd);
+  border-radius: 16px; padding: 1.5rem; max-width: 560px; width: 100%; }
+.mock-header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;
+  padding-bottom: 0.8rem; border-bottom: 1px solid var(--brd); }
+.mock-logo { font-size: 1rem; font-weight: 700; color: var(--gold); }
+.mock-seggio { font-family: 'DM Mono', monospace; font-size: 0.68rem; color: var(--blue); margin-left: auto; }
+
+.form-field { margin-bottom: 0.8rem; }
+.form-label { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--gray); margin-bottom: 0.3rem; font-family: 'DM Mono', monospace; }
+.form-select { width: 100%; background: rgba(255,255,255,0.06); border: 1px solid var(--brd);
+  border-radius: 7px; color: var(--cream); padding: 0.55rem 0.8rem; font-size: 0.88rem; }
+.form-select.filled { border-color: var(--gold); background: rgba(201,168,76,0.06); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+.btn-add { background: linear-gradient(135deg, var(--gm), var(--gl)); color: #fff;
+  border: none; border-radius: 7px; padding: 0.6rem 1.3rem; font-weight: 700; font-size: 0.82rem;
+  cursor: pointer; margin-top: 0.5rem; }
+.badge-valida { display: inline-block; background: rgba(82,183,136,0.15); color: var(--gl);
+  border: 1px solid var(--gl); border-radius: 100px; padding: 0.15rem 0.6rem; font-size: 0.68rem; }
+.badge-bianca { display: inline-block; background: rgba(255,255,255,0.08); color: var(--gray);
+  border: 1px solid rgba(255,255,255,0.2); border-radius: 100px; padding: 0.15rem 0.6rem; font-size: 0.68rem; }
+.badge-nulla { display: inline-block; background: rgba(230,57,70,0.15); color: var(--red);
+  border: 1px solid var(--red); border-radius: 100px; padding: 0.15rem 0.6rem; font-size: 0.68rem; }
+
+/* VOTE CARD */
+.vc { background: rgba(255,255,255,0.03); border: 1px solid var(--brd); border-radius:8px;
+  padding: 0.65rem 0.8rem; margin-bottom:0.4rem; display:flex; align-items:center; gap:0.6rem; }
+.vc-num { font-family:'DM Mono',monospace; font-size:1rem; color:var(--gold); min-width:1.4rem; }
+.vc-content { flex:1; }
+.vc-type { font-size:0.8rem; font-weight:700; }
+.vc-detail { font-size:0.72rem; color:var(--gray); margin-top:0.1rem; }
+.vc-new { border-color:var(--gl); background:rgba(82,183,136,0.08); animation: flash 2s ease; }
+@keyframes flash { 0%,100%{} 20%{border-color:var(--gl);} }
+
+/* STEPS */
+.steps { display: flex; flex-direction: column; gap: 0.8rem; max-width: 520px; width: 100%; }
+.step { display: flex; gap: 0.9rem; align-items: flex-start; background: rgba(255,255,255,0.03);
+  border: 1px solid var(--brd); border-radius: 10px; padding: 0.9rem 1rem; }
+.step-num { width: 28px; height: 28px; border-radius: 50%; background: var(--blue); color: var(--dark);
+  font-weight: 700; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.step-text strong { display: block; font-size: 0.88rem; margin-bottom: 0.2rem; color: var(--cream); }
+.step-text span { font-size: 0.78rem; color: var(--gray); }
+
+/* WARN BOX */
+.warn { background: rgba(201,168,76,0.08); border: 1px solid var(--gold); border-radius: 10px;
+  padding: 0.8rem 1rem; max-width: 520px; width: 100%; margin-top: 1rem; }
+.warn-title { font-size: 0.75rem; font-weight: 700; color: var(--gold); margin-bottom: 0.3rem; }
+.warn-text { font-size: 0.78rem; color: var(--gray); line-height: 1.5; }
+
+/* CONTROLS */
+.controls { display: flex; align-items: center; justify-content: space-between;
+  padding: 1rem 2rem; border-top: 1px solid var(--brd); background: rgba(0,0,0,0.2); flex-shrink: 0; }
+.ctrl-btn { background: rgba(255,255,255,0.06); border: 1px solid var(--brd); color: var(--cream);
+  border-radius: 8px; padding: 0.5rem 1.2rem; font-family: 'DM Sans', sans-serif;
+  font-size: 0.82rem; cursor: pointer; transition: all 0.15s; }
+.ctrl-btn:hover { border-color: var(--blue); color: var(--blue); }
+.ctrl-btn:disabled { opacity: 0.3; cursor: default; }
+.ctrl-next { background: linear-gradient(135deg, var(--blue), #a29bfe); color: var(--dark);
+  border: none; font-weight: 700; }
+.ctrl-next:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(116,185,255,0.3); }
+.dots { display: flex; gap: 0.4rem; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.15); transition: all 0.2s; }
+.dot.on { background: var(--blue); transform: scale(1.3); }
+</style>
+</head>
+<body>
+
+<div class="progress-bar"><div class="progress-fill" id="prog"></div></div>
+
+<div class="slides" id="slides">
+
+<!-- S1: Intro -->
+<div class="slide active" id="s0">
+  <div class="slide-num">Guida Rappresentante · Real Time</div>
+  <div class="slide-icon">✍️</div>
+  <h1 class="slide-title">Benvenuto come<br><span class="hl">Rappresentante</span></h1>
+  <p class="slide-sub">In questa breve guida imparerai come accedere a Real Time, selezionare il tuo seggio e inserire correttamente i risultati delle schede scrutinate.</p>
+  <div class="role-tag">✍ Inserisci i dati del tuo seggio</div>
+</div>
+
+<!-- S2: Login -->
+<div class="slide" id="s1">
+  <div class="slide-num">Passo 1 di 5</div>
+  <div class="slide-icon">📱</div>
+  <h1 class="slide-title">Come <span class="hl">accedere</span></h1>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-text"><strong>Apri Real Time sul browser del tuo smartphone</strong><span>Usa l'indirizzo web che ti ha fornito il Supervisore</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-text"><strong>Clicca sulla card "Rappresentante"</strong><span>Appare subito la griglia dei seggi disponibili</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-text"><strong>Seleziona il tuo seggio</strong><span>Clicca sul nome del seggio dove sei presente e poi Accedi</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- S3: Il tuo seggio è fisso -->
+<div class="slide" id="s2">
+  <div class="slide-num">Passo 2 di 5</div>
+  <h1 class="slide-title">Il tuo <span class="hl">seggio fisso</span></h1>
+  <p class="slide-sub">Una volta effettuato l'accesso, sei associato al tuo seggio. Puoi inserire dati solo per quel seggio — non puoi cambiarlo.</p>
+  <div class="mockup">
+    <div class="mock-header">
+      <span class="mock-logo">📊 Real Time</span>
+      <span class="mock-seggio">✍ Seggio 2 — Scuola Media</span>
+    </div>
+    <div style="font-size:0.72rem;font-weight:700;color:var(--gold);margin-bottom:0.5rem">Nuovo Scrutinio — Seggio 2</div>
+    <div class="form-row">
+      <div class="form-field">
+        <div class="form-label">Lista</div>
+        <div class="form-select">— Seleziona —</div>
+      </div>
+      <div class="form-field">
+        <div class="form-label">Candidato</div>
+        <div class="form-select">— Prima seleziona lista —</div>
+      </div>
+    </div>
+  </div>
+  <div class="warn">
+    <div class="warn-title">⚠ Seggio bloccato</div>
+    <div class="warn-text">Il seggio è quello che hai scelto al login. Se hai sbagliato seggio, esci e accedi di nuovo selezionando quello corretto.</div>
+  </div>
+</div>
+
+<!-- S4: Inserire una scheda -->
+<div class="slide" id="s3">
+  <div class="slide-num">Passo 3 di 5</div>
+  <h1 class="slide-title">Inserire una <span class="hl">scheda</span></h1>
+  <p class="slide-sub">Per ogni scheda scrutinata, compila il modulo con lista, candidato e tipo di scheda, poi premi Aggiungi.</p>
+  <div class="mockup">
+    <div style="font-size:0.7rem;font-weight:700;color:var(--gold);margin-bottom:0.8rem">Nuovo Scrutinio — Seggio 2</div>
+    <div class="form-row">
+      <div class="form-field">
+        <div class="form-label">Lista</div>
+        <div class="form-select filled">Lista 1 — Futuro Comune</div>
+      </div>
+      <div class="form-field">
+        <div class="form-label">Candidato</div>
+        <div class="form-select filled">Mario Rossi</div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <div class="form-label">Tipo Scheda</div>
+        <div class="form-select filled">Scheda valida ✅</div>
+      </div>
+      <div class="form-field">
+        <div class="form-label">Note</div>
+        <div class="form-select" style="color:var(--gray)">opzionale...</div>
+      </div>
+    </div>
+    <button class="btn-add">+ Aggiungi</button>
+  </div>
+</div>
+
+<!-- S5: Tipi di scheda -->
+<div class="slide" id="s4">
+  <div class="slide-num">Passo 4 di 5</div>
+  <h1 class="slide-title">Tipi di <span class="hl">scheda</span></h1>
+  <p class="slide-sub">Seleziona il tipo corretto per ogni scheda. Per le schede bianche e nulle non è necessario scegliere lista o candidato.</p>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">✅</div>
+      <div class="step-text">
+        <strong>Scheda valida <span class="badge-valida">Valida</span></strong>
+        <span>Seleziona lista e candidato (se presente preferenza). Il voto viene attribuito alla lista e al candidato.</span>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">⬜</div>
+      <div class="step-text">
+        <strong>Scheda bianca <span class="badge-bianca">Bianca</span></strong>
+        <span>Scheda non compilata. Non serve selezionare lista né candidato.</span>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">❌</div>
+      <div class="step-text">
+        <strong>Scheda nulla <span class="badge-nulla">Nulla</span></strong>
+        <span>Scheda non valida per irregolarità. Non serve selezionare lista né candidato.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S6: Correggere / eliminare -->
+<div class="slide" id="s5">
+  <div class="slide-num">Passo 5 di 5</div>
+  <h1 class="slide-title">Correggere o <span class="hl">eliminare</span></h1>
+  <p class="slide-sub">Hai sbagliato? Vai nel tab "Voti Inseriti" — trovi tutte le schede che hai inserito per il tuo seggio. Puoi modificarle o cancellarle.</p>
+  <div class="mockup">
+    <div style="font-size:0.7rem;color:var(--gray);margin-bottom:0.6rem">Voti Inseriti — Seggio 2 <span style="color:var(--gl)">● live</span></div>
+    <div class="vc">
+      <div class="vc-num">1</div>
+      <div class="vc-content">
+        <div class="vc-type">✅ Valida · <span style="color:#52b788;font-size:0.7rem">Lista 1</span></div>
+        <div class="vc-detail">Mario Rossi · 10:24</div>
+      </div>
+      <div style="display:flex;gap:0.3rem">
+        <button style="background:transparent;border:1px solid rgba(255,255,255,0.1);color:var(--gray);border-radius:5px;width:28px;height:28px;cursor:pointer;font-size:0.8rem">✏</button>
+        <button style="background:transparent;border:1px solid rgba(255,255,255,0.1);color:var(--gray);border-radius:5px;width:28px;height:28px;cursor:pointer;font-size:0.8rem">🗑</button>
+      </div>
+    </div>
+    <div class="vc vc-new">
+      <div class="vc-num">2</div>
+      <div class="vc-content">
+        <div class="vc-type">✅ Valida · <span style="color:#52b788;font-size:0.7rem">Lista 1</span></div>
+        <div class="vc-detail">Anna Bianchi · 10:26</div>
+      </div>
+      <div style="display:flex;gap:0.3rem">
+        <button style="background:transparent;border:1px solid rgba(255,255,255,0.1);color:var(--gray);border-radius:5px;width:28px;height:28px;cursor:pointer;font-size:0.8rem">✏</button>
+        <button style="background:transparent;border:1px solid rgba(255,255,255,0.1);color:var(--gray);border-radius:5px;width:28px;height:28px;cursor:pointer;font-size:0.8rem">🗑</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S7: Fine -->
+<div class="slide" id="s6">
+  <div class="slide-icon">✅</div>
+  <h1 class="slide-title">Sei <span class="hl">pronto!</span></h1>
+  <p class="slide-sub">Ricorda i passaggi chiave per inserire correttamente i dati del tuo seggio.</p>
+  <div class="steps" style="max-width:440px">
+    <div class="step"><div class="step-num">1</div><div class="step-text"><strong>Accedi e scegli il tuo seggio</strong><span>Seleziona "Rappresentante", poi il seggio assegnato</span></div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-text"><strong>Inserisci ogni scheda: lista, candidato, tipo</strong><span>Scheda valida → scegli lista. Bianca/Nulla → lascia lista vuota</span></div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-text"><strong>Controlla in "Voti Inseriti"</strong><span>Puoi modificare o eliminare schede inserite per errore</span></div></div>
+  </div>
+</div>
+
+</div>
+
+<div class="controls">
+  <button class="ctrl-btn" id="prev" onclick="go(-1)" disabled>← Indietro</button>
+  <div class="dots" id="dots"></div>
+  <button class="ctrl-btn ctrl-next" id="next" onclick="go(1)">Avanti →</button>
+</div>
+
+<script>
+const TOTAL = 7;
+let cur = 0;
+
+function render() {
+  document.querySelectorAll('.slide').forEach((s, i) => {
+    s.classList.remove('active', 'exit');
+    if (i === cur) s.classList.add('active');
+    else if (i < cur) s.classList.add('exit');
+  });
+  document.getElementById('prog').style.width = ((cur + 1) / TOTAL * 100) + '%';
+  document.getElementById('prev').disabled = cur === 0;
+  document.getElementById('next').textContent = cur === TOTAL - 1 ? '↺ Ricomincia' : 'Avanti →';
+  const dots = document.getElementById('dots');
+  dots.innerHTML = Array.from({length: TOTAL}, (_, i) =>
+    `<div class="dot ${i === cur ? 'on' : ''}"></div>`).join('');
+}
+
+function go(dir) {
+  if (dir === 1 && cur === TOTAL - 1) { cur = 0; }
+  else cur = Math.max(0, Math.min(TOTAL - 1, cur + dir));
+  render();
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(1);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') go(-1);
+});
+
+render();
+</script>
+</body>
+</html>

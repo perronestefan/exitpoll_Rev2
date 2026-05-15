@@ -1,0 +1,26 @@
+{
+  "name": "Real Time — Monitoraggio Elettorale",
+  "short_name": "Real Time",
+  "description": "Sistema di monitoraggio elettorale in tempo reale",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d1b14",
+  "theme_color": "#1a472a",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["utilities", "productivity"],
+  "lang": "it"
+}
